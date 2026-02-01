@@ -53,6 +53,30 @@ function App() {
     }, 1000);
   };
 
+  useEffect(() => {
+    // Check for token in URL (from Google Auth redirect)
+    const urlParams = new URLSearchParams(window.location.search);
+    const token = urlParams.get('token');
+    const error = urlParams.get('error');
+
+    if (token) {
+      console.log('Received Token:', token);
+      localStorage.setItem('token', token);
+
+      // Clear URL
+      window.history.replaceState({}, document.title, window.location.pathname);
+
+      // Show success animation
+      setCharacterState('happy');
+      setActiveReaction('happy');
+
+      // TODO: Fetch user data or update app state
+    } else if (error) {
+      console.error("Auth failed");
+      setCharacterState('confused'); // or sad
+    }
+  }, []);
+
   return (
     <div className="min-h-screen bg-gradient-to-br from-purple-50 via-pink-50 to-blue-50">
       {/* Container with improved mobile structure */}
@@ -111,8 +135,8 @@ function App() {
                 <button
                   onClick={() => handleTabChange('signin')}
                   className={`flex-1 py-2.5 sm:py-3 px-4 sm:px-6 rounded-lg font-semibold text-sm sm:text-base transition-all duration-300 relative z-10 ${activeTab === 'signin'
-                      ? 'text-white'
-                      : 'text-gray-600 hover:text-gray-800'
+                    ? 'text-white'
+                    : 'text-gray-600 hover:text-gray-800'
                     }`}
                 >
                   Sign In
@@ -120,8 +144,8 @@ function App() {
                 <button
                   onClick={() => handleTabChange('signup')}
                   className={`flex-1 py-2.5 sm:py-3 px-4 sm:px-6 rounded-lg font-semibold text-sm sm:text-base transition-all duration-300 relative z-10 ${activeTab === 'signup'
-                      ? 'text-white'
-                      : 'text-gray-600 hover:text-gray-800'
+                    ? 'text-white'
+                    : 'text-gray-600 hover:text-gray-800'
                     }`}
                 >
                   Sign Up

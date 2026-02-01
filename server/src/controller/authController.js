@@ -100,3 +100,30 @@ export const signIn = async (req, res) => {
     });
   }
 };
+
+export const googleCallback = async (req, res) => {
+  try {
+    // User is already authenticated by passport and attached to req.user
+    const user = req.user;
+
+    const token = await generateToken(user.id, user.email);
+
+    // Redirect to frontend with token
+    res.redirect(`http://localhost:5173?token=${token}`);
+  } catch (error) {
+    console.error("Error in googleCallback:", error);
+    res.redirect("http://localhost:5173?error=auth_failed");
+  }
+};
+
+export const githubCallback = async (req, res) => {
+  try {
+    const user = req.user;
+    const token = await generateToken(user.id, user.email);
+    res.redirect(`http://localhost:5173?token=${token}`);
+  } catch (error) {
+    console.error("Error in githubCallback:", error);
+    res.redirect("http://localhost:5173?error=auth_failed");
+  }
+  
+}

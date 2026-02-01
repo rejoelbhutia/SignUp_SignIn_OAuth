@@ -17,6 +17,12 @@ const User = {
     ]);
     return rows[0];
   },
+   findByGitHubId: async (githubId) => {
+    const [rows] = await db.query("SELECT * FROM user WHERE github_id = ?", [
+      githubId,
+    ]);
+    return rows[0];
+  },
 
   // 3. Find by ID
   findById: async (id) => {

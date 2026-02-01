@@ -1,18 +1,19 @@
 import passport from 'passport';
 import { Strategy as GoogleStrategy } from 'passport-google-oauth20';
-import User from '../models/User.js'; 
+import { Strategy as GitHubStrategy } from 'passport-github2';
+import User from '../models/user.model.js';
 import dotenv from 'dotenv';
 
 dotenv.config();
 
 passport.use(new GoogleStrategy({
-    clientID: process.env.GOOGLE_CLIENT_ID,
-    clientSecret: process.env.GOOGLE_CLIENT_SECRET,
-    callbackURL: "/auth/google/callback"
-  },
+  clientID: process.env.GOOGLE_CLIENT_ID,
+  clientSecret: process.env.GOOGLE_CLIENT_SECRET,
+  callbackURL: "http://localhost:5000/api/auth/google/callback"
+},
   async (accessToken, refreshToken, profile, done) => {
     // THIS FUNCTION RUNS AFTER USER LOGS IN
-    
+
     try {
       console.log("Google Profile:", profile); // You will see the ID here in terminal
 
@@ -27,17 +28,46 @@ passport.use(new GoogleStrategy({
       // 2. If no user, create one using data from Google
       const newUser = await User.create({
         google_id: profile.id,          // <--- GETTING THE ID HERE
-        fullname: profile.displayName,  // <--- GETTING NAME HERE
+        name: profile.displayName,      // <--- GETTING NAME HERE (Fixed from fullname)
         email: profile.emails[0].value  // <--- GETTING EMAIL HERE
       });
 
-      done(null, newUser);
+      return done(null, newUser);
 
     } catch (err) {
-      done(err, null);
+      return done(err, null);
     }
   }
 ));
+
+passport.use(new GitHubStrategy({
+  clientID: process.env.GITHUB_CLIENT_ID,
+  clientSecret: process.env.GITHUB_CLIENT_SECRET,
+  callbackURL: "http://localhost:5000/api/auth/github/callback"
+},
+
+async (accessToken, refreshToken, profile, done) => {
+  try {
+    console.log("Github Profile: ", profile);
+
+    const existingUser = await User.findByGitHubId(profile.id);
+
+    if (existingUser) {
+      return done(null, existingUser);
+    };
+
+    const newUser = await User.create({
+      github_id: profile.id,          // <--- GETTING THE ID HERE
+        name: profile.displayName,      // <--- GETTING NAME HERE (Fixed from fullname)
+        email: profile.emails[0].value
+    });
+
+    return done(null, newUser);
+    
+  } catch (error) {
+    return done(error, null)
+  }
+}));
 
 // These two functions tell Passport how to manage the "Session" (Cookie)
 passport.serializeUser((user, done) => {
@@ -45,8 +75,10 @@ passport.serializeUser((user, done) => {
 });
 
 passport.deserializeUser(async (id, done) => {
-    // If the browser sends a cookie, find the user
-    // You might need to add a findById method to your User model later
-    // For now, we can use a raw query or add findById to User.js
-    done(null, { id }); 
+  try {
+    const user = await User.findById(id);
+    done(null, user);
+  } catch (err) {
+    done(err, null);
+  }
 });

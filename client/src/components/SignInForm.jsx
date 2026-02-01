@@ -140,6 +140,7 @@ const SignInForm = ({ onInputChange, onSubmit }) => {
             <div className="grid grid-cols-2 gap-3">
                 <button
                     type="button"
+                    onClick={() => window.location.href = "http://localhost:5000/api/auth/google"}
                     className="py-3 px-4 bg-slate-900 border-2 border-slate-700 rounded-lg text-slate-300 font-medium hover:border-purple-500 hover:bg-purple-500/10 hover:-translate-y-0.5 transition-all duration-300 flex items-center justify-center gap-2"
                 >
                     <svg className="w-5 h-5" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
@@ -152,6 +153,7 @@ const SignInForm = ({ onInputChange, onSubmit }) => {
                 </button>
                 <button
                     type="button"
+                    onClick={() => window.location.href("http://localhost:5000/api/auth/github")}
                     className="py-3 px-4 bg-slate-900 border-2 border-slate-700 rounded-lg text-slate-300 font-medium hover:border-purple-500 hover:bg-purple-500/10 hover:-translate-y-0.5 transition-all duration-300 flex items-center justify-center gap-2"
                 >
                     <svg className="w-5 h-5" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="currentColor">
